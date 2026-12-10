@@ -8,7 +8,9 @@ are reserved by DeepLearning.AI. The changes made here:
   - `weights` and `base_training` arguments, so the same network can also be trained from scratch;
   - Keras 3 imports (`tf.keras.layers.RandomFlip` instead of the removed `experimental.preprocessing` path)
     and `learning_rate=` instead of the removed `lr=`;
-  - explicit layer names, so weights can be saved and loaded across Keras versions.
+  - explicit layer names, so weights can be saved and loaded across Keras versions;
+  - batch norm stays frozen during fine-tuning, which is what `training=False` achieved in TensorFlow 2.3
+    (see `unfreeze_top_layers`).
 """
 import tensorflow as tf
 import tensorflow.keras.layers as tfl
@@ -100,12 +102,20 @@ def base_of(model):
 
 # ADAPTED from the assignment (Exercise 3)
 def unfreeze_top_layers(model, fine_tune_at=FINE_TUNE_AT):
-    """Unfreeze MobileNetV2 from layer `fine_tune_at` onwards; everything before stays frozen."""
+    """Unfreeze MobileNetV2 from layer `fine_tune_at` onwards; everything before stays frozen.
+
+    Two Keras 3 differences from the assignment's TensorFlow 2.3 are handled here:
+      - `base_model.trainable = True` does not reach the inner layers if the flag was already True,
+        so every layer's flag is set explicitly;
+      - an unfrozen BatchNormalization layer runs in training mode inside `fit()` even though the base is called
+        with `training=False`, so its statistics drift from what is used at inference. The assignment's intent
+        ("avoid keeping track of statistics in the batch norm layer") is kept by leaving batch norm frozen.
+    """
     base_model = base_of(model)
     base_model.trainable = True
-    # Freeze all the layers before the `fine_tune_at` layer
-    for layer in base_model.layers[:fine_tune_at]:
-        layer.trainable = False
+    # Freeze all the layers before the `fine_tune_at` layer (and batch norm everywhere)
+    for i, layer in enumerate(base_model.layers):
+        layer.trainable = i >= fine_tune_at and not isinstance(layer, tfl.BatchNormalization)
     return model
 
 

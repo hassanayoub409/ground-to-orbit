@@ -29,6 +29,13 @@ from src.model import (BASE_LEARNING_RATE, FINE_TUNE_AT, base_of, compile_model,
                        imagenet_classifier, imagenet_top_labels, landuse_model, unfreeze_top_layers)
 
 HISTORY_KEYS = ("accuracy", "val_accuracy", "loss", "val_loss")
+POLICY = {"name": "float32"}
+
+
+def fresh_session():
+    """clear_session() also resets the global dtype policy, so mixed precision is switched back on afterwards."""
+    keras.backend.clear_session()
+    keras.mixed_precision.set_global_policy(POLICY["name"])
 
 
 # ------------------------------------------------------------------ helpers
@@ -122,7 +129,7 @@ def efficiency_experiment(x_train, y_train, train_idx, test_x, test_y, args):
             e_transfer = epochs_for(len(idx), data.BATCH_SIZE, args.epochs, args.min_steps)
             e_scratch = epochs_for(len(idx), data.BATCH_SIZE, args.scratch_epochs, 4 * args.min_steps)
 
-            keras.backend.clear_session()
+            fresh_session()
             keras.utils.set_random_seed(seed)
             model = compile_model(landuse_model(), BASE_LEARNING_RATE)
             model.fit(ds, epochs=e_transfer, verbose=0)
@@ -132,7 +139,7 @@ def efficiency_experiment(x_train, y_train, train_idx, test_x, test_y, args):
             model.fit(ds, epochs=e_transfer, verbose=0)
             tuned = evaluate(predict_logits(model, test_x), test_y)["test_accuracy"]
 
-            keras.backend.clear_session()
+            fresh_session()
             keras.utils.set_random_seed(seed)
             model = compile_model(landuse_model(weights=None, base_training=True), BASE_LEARNING_RATE)
             model.fit(ds, epochs=e_scratch, verbose=0)
@@ -177,7 +184,8 @@ def main():
 
     gpu = bool(tf.config.list_physical_devices("GPU"))
     if gpu and not args.no_mixed_precision:
-        keras.mixed_precision.set_global_policy("mixed_float16")
+        POLICY["name"] = "mixed_float16"
+        keras.mixed_precision.set_global_policy(POLICY["name"])
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -222,7 +230,7 @@ def main():
         if args.depths else None
 
     # ---- 3. The same network from scratch
-    keras.backend.clear_session()
+    fresh_session()
     keras.utils.set_random_seed(args.seed)
     scratch = compile_model(landuse_model(weights=None, base_training=True), BASE_LEARNING_RATE)
     print(f"\n=== From scratch: random weights, everything trainable ({count_trainable(scratch):,} weights) ===")
@@ -242,7 +250,7 @@ def main():
                                     ("scratch", scratch_eval, args.scratch_epochs))]
 
     # ---- 5. What does the original ImageNet classifier make of satellite tiles?
-    keras.backend.clear_session()
+    fresh_session()
     imagenet = imagenet_classifier()
     imagenet_per_class = {}
     for c in range(10):

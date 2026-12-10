@@ -82,7 +82,26 @@ The only change for this problem is a 10-class output (softmax cross-entropy on 
   accuracy in feature space before and after fine-tuning.
 
 Quick pipeline check without a GPU: `python train.py --fake-data --smoke --out /tmp/smoke` (a few minutes).
-Run the tests with `python -m pytest -q`.
+Run the tests with `pip install -r requirements-dev.txt && python -m pytest -q`.
+
+### Porting the assignment to Keras 3: two silent bugs
+
+The assignment was written for TensorFlow 2.3. Run unchanged under Keras 3, its fine-tuning step **made the model
+worse than not fine-tuning at all**. On a first full training run, test accuracy dropped from 92.5% (frozen) to 80.0%
+(fine-tuned), and almost every forest tile was called herbaceous vegetation. Two Keras 3 behaviours caused it:
+
+1. **Batch norm kept learning.** The assignment calls the base with `training=False` so that batch norm uses its
+   ImageNet statistics. In Keras 3, an *unfrozen* `BatchNormalization` layer still switches to training mode inside
+   `fit()`. Its statistics drifted towards each training batch while inference used something else, so validation
+   accuracy swung between 70% and 86% as training accuracy climbed to 96%. The fix keeps batch-norm layers frozen
+   when the layers around them are unfrozen. That is the assignment's stated intent ("avoid keeping track of
+   statistics in the batch norm layer").
+2. **Unfreezing worked only once.** `base_model.trainable = True` does not reach the inner layers when the flag is
+   already `True`, so later calls left everything frozen. The fix sets each layer's flag explicitly.
+
+A small check on CPU (150 training tiles per class, 1,000 test tiles, same stage-1 weights and budget): frozen
+87.7%; fine-tuned the old way 71.5%; fine-tuned with batch norm kept frozen 89.8%. Both bugs are covered by
+regression tests in `tests/test_project.py`.
 
 ## Data
 
@@ -107,7 +126,7 @@ scripts/fetch_scenes.py         # Downloads the example Sentinel-2 scenes (needs
 notebooks/train_on_colab.ipynb  # One-click GPU training
 assets/scenes/                  # Example scenes + scenes.json
 models/                         # Put the five trained files here
-tests/                          # python -m pytest -q
+tests/                          # pip install -r requirements-dev.txt && python -m pytest -q
 ```
 
 ## Limitations

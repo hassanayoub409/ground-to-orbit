@@ -10,7 +10,7 @@ from src import data
 from src.analysis import (class_activation_map, confusion_matrix, features_and_logits, knn_accuracy,
                           load_weights_npz, pca_2d, save_weights_npz, softmax)
 from src.mapping import area_km2, cut_tiles, match_colours, to_tile
-from src.model import base_of, count_trainable, data_augmenter, landuse_model, unfreeze_top_layers
+from src.model import base_of, compile_model, count_trainable, data_augmenter, landuse_model, unfreeze_top_layers
 from src.theme import CLASS_COLOUR, FAMILY_OF
 from train import epochs_for, restore, snapshot
 
@@ -49,11 +49,38 @@ def test_model_structure(model):
 def test_unfreeze_top_layers(model):
     unfreeze_top_layers(model, 120)
     base = base_of(model)
+    bn = tf.keras.layers.BatchNormalization
     assert not any(l.trainable for l in base.layers[:120])
-    assert all(l.trainable for l in base.layers[120:])
+    assert all(l.trainable == (not isinstance(l, bn)) for l in base.layers[120:])
     assert count_trainable(model) > 1280 * 10 + 10
     unfreeze_top_layers(model, len(base.layers))             # nothing unfrozen = the frozen model again
     assert count_trainable(model) == 1280 * 10 + 10
+
+
+def test_unfreezing_works_repeatedly(model):
+    """Regression: Keras 3 ignores `trainable = True` when it is already True, so repeated calls once did nothing."""
+    counts = []
+    for at in (154, 140, 100, 0):
+        unfreeze_top_layers(model, at)
+        counts.append(count_trainable(model))
+    assert counts == sorted(counts) and len(set(counts)) == 4
+    unfreeze_top_layers(model, len(base_of(model).layers))
+
+
+def test_fine_tuning_does_not_change_batch_norm_statistics():
+    """Regression: an unfrozen batch-norm layer would update its statistics inside fit() despite training=False."""
+    m = landuse_model(weights=None)
+    base_of(m).trainable = False
+    unfreeze_top_layers(m, 120)
+    compile_model(m, 1e-4)
+    norms = [l for l in base_of(m).layers[120:] if isinstance(l, tf.keras.layers.BatchNormalization)]
+    before = [l.moving_mean.numpy().copy() for l in norms]
+    gamma = norms[0].gamma.numpy().copy()
+    x, y = data.fake_eurosat(n_per_class=2)
+    m.fit(data.make_dataset(x, y, batch_size=10), epochs=1, verbose=0)
+    assert all(np.array_equal(b, l.moving_mean.numpy()) for b, l in zip(before, norms))
+    assert np.array_equal(gamma, norms[0].gamma.numpy())
+    unfreeze_top_layers(m, len(base_of(m).layers))
 
 
 def test_scratch_model_trains_everything_and_is_batch_independent_at_inference():

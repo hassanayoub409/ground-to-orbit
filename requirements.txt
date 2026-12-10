@@ -7,7 +7,6 @@ altair==6.3.0
 pandas==3.0.6
 pillow==12.3.0
 certifi
-pytest==9.2.0
 # Streamlit 1.60's web server breaks on newer starlette (images fail to load): keep these pinned
 starlette==1.4.1
 uvicorn==0.54.0
