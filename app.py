@@ -163,7 +163,7 @@ def map_region(image, tile_px, stride, model_name, colour_match):
 
 # ------------------------------------------------------------------ header
 st.markdown(
-    '<div class="hero"><span class="tag">Transfer learning · Sentinel-2 · MobileNetV2</span>'
+    '<div class="hero">'
     "<h1>Ground to Orbit</h1>"
     "<p>MobileNetV2 learned to see from 1.3 million everyday photos taken on the ground. Can that knowledge read the "
     "Earth from 786 km up? This app maps land use in satellite images and measures what the ImageNet pre-training "

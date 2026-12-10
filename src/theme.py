@@ -33,8 +33,6 @@ h1, h2, h3 {{ letter-spacing: -0.01em; }}
         padding: 1.4rem 1.6rem 1.2rem; margin-bottom: 1rem; }}
 .hero h1 {{ color: #fff; margin: 0 0 .3rem; font-size: 2.1rem; padding: 0; }}
 .hero p {{ color: #F2F5EE; margin: 0; font-size: 1.05rem; max-width: 60rem; }}
-.hero .tag {{ display: inline-block; background: {YELLOW}; color: {INK}; border-radius: 999px; padding: .1rem .6rem;
-             font-size: .78rem; font-weight: 600; margin-bottom: .5rem; }}
 .stat {{ background: {SURFACE_2}; border-radius: 12px; padding: .8rem 1rem; border-left: 5px solid var(--c); height: 100%; }}
 .stat .v {{ font-size: 1.7rem; font-weight: 700; color: {INK}; line-height: 1.1; }}
 .stat .l {{ font-size: .86rem; color: {MUTED}; }}
