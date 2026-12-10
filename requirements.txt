@@ -1,0 +1,13 @@
+# App and training. Python 3.9-3.12. TensorFlow 2.16.2 is the last release with Intel-Mac wheels.
+tensorflow==2.16.2
+keras==3.15.1
+numpy==1.26.4
+streamlit==1.60.0
+altair==6.3.0
+pandas==3.0.6
+pillow==12.3.0
+certifi
+pytest==9.2.0
+# Streamlit 1.60's web server breaks on newer starlette (images fail to load): keep these pinned
+starlette==1.4.1
+uvicorn==0.54.0

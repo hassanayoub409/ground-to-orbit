@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Editors and OS
+.DS_Store
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Downloaded data (EuroSAT is fetched automatically by train.py, ~300 MB once unpacked)
+/data/
+
+# Training outputs that are not needed by the app
+models/*.zip

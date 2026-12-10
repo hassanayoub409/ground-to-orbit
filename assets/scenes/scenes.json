@@ -1,0 +1,54 @@
+[
+  {
+    "id": "koblenz",
+    "name": "Koblenz, Germany",
+    "lon": 7.595,
+    "lat": 50.355,
+    "about": "Rhine and Moselle confluence: city, rivers, highways, vineyards, forest",
+    "date": "2024-08-24",
+    "item": "S2A_MSIL2A_20240824T104021_R008_T32ULA_20240824T164750",
+    "file": "koblenz.jpg",
+    "size_px": 1280,
+    "metres_per_pixel": 10,
+    "attribution": "Contains modified Copernicus Sentinel data 2024"
+  },
+  {
+    "id": "rotterdam",
+    "name": "Port of Rotterdam, Netherlands",
+    "lon": 4.13,
+    "lat": 51.94,
+    "about": "Europe's largest port: industry, sea, highways, farmland",
+    "date": "2023-06-09",
+    "item": "S2B_MSIL2A_20230609T104629_R051_T31UET_20241003T011547",
+    "file": "rotterdam.jpg",
+    "size_px": 1280,
+    "metres_per_pixel": 10,
+    "attribution": "Contains modified Copernicus Sentinel data 2023"
+  },
+  {
+    "id": "cremona",
+    "name": "Po Valley near Cremona, Italy",
+    "lon": 10.02,
+    "lat": 45.12,
+    "about": "Intensive farmland along the river Po",
+    "date": "2023-08-24",
+    "item": "S2A_MSIL2A_20230824T101601_R065_T32TNR_20230824T191555",
+    "file": "cremona.jpg",
+    "size_px": 1280,
+    "metres_per_pixel": 10,
+    "attribution": "Contains modified Copernicus Sentinel data 2023"
+  },
+  {
+    "id": "annecy",
+    "name": "Lake Annecy, France",
+    "lon": 6.165,
+    "lat": 45.86,
+    "about": "Alpine lake, town, pasture and forested mountains",
+    "date": "2023-07-11",
+    "item": "S2A_MSIL2A_20230711T103631_R008_T31TGL_20230711T234450",
+    "file": "annecy.jpg",
+    "size_px": 1280,
+    "metres_per_pixel": 10,
+    "attribution": "Contains modified Copernicus Sentinel data 2023"
+  }
+]
