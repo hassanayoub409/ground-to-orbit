@@ -6,7 +6,7 @@ from .model import base_of, preprocess_input
 
 
 # ---------------------------------------------------------------- forward pass with the features exposed
-def features_and_logits(model, images_160, batch_size=64):
+def features_and_logits(model, images_160, batch_size=32):
     """MobileNetV2 feature maps (N, 5, 5, 1280) and class logits (N, 10), in inference mode.
 
     Re-runs the model's own layers in order (augmentation is skipped, as it is at inference), so the logits are

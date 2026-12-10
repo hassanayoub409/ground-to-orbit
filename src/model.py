@@ -138,6 +138,6 @@ def imagenet_classifier():
 
 def imagenet_top_labels(model, images_160, top=3):
     """[(label, probability), ...] per image, with readable labels such as 'jigsaw puzzle'."""
-    probs = model.predict(preprocess_input(tf.identity(images_160)), batch_size=64, verbose=0)
+    probs = model.predict(preprocess_input(tf.identity(images_160)), batch_size=32, verbose=0)
     decoded = tf.keras.applications.mobilenet_v2.decode_predictions(probs, top=top)
     return [[(name.replace("_", " "), float(p)) for _, name, p in row] for row in decoded]

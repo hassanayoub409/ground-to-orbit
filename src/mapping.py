@@ -38,7 +38,7 @@ def cut_tiles(image, tile_px=TILE, stride=None):
     return np.stack(tiles), rows, cols
 
 
-def classify_tiles(model, tiles, batch_size=64):
+def classify_tiles(model, tiles, batch_size=32):
     """Class probabilities (N, 10) for 64x64 uint8 tiles."""
     logits = [model(to_model_input(tiles[i:i + batch_size]), training=False).numpy()
               for i in range(0, len(tiles), batch_size)]
