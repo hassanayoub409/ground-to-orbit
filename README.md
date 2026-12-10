@@ -33,13 +33,7 @@ training run.
 
 ## Get it running
 
-The trained weights are not in the repo until you create them (training needs a GPU; Colab provides one for free).
-
-1. **Train on Google Colab:** open `notebooks/train_on_colab.ipynb` in Colab, switch the runtime to a T4 GPU and run
-   the cells (about 45 to 75 minutes; `--quick` halves it). It downloads `trained_models.zip`.
-2. **Copy the five files** from that zip (`finetuned_weights.npz`, `frozen_head.npz`, `scratch_weights.npz`,
-   `gallery.npz`, `results.json`) into the `models/` folder.
-3. **Run the app:**
+The trained weights are in `models/`, so the app runs straight after cloning:
 
 ```bash
 git clone https://github.com/hassanayoub409/ground-to-orbit.git
@@ -53,8 +47,12 @@ Requires Python 3.9 to 3.12 (TensorFlow 2.16.2 has no 3.13 build). TensorFlow 2.
 release with wheels for Intel Macs; weights are saved in a plain `.npz` format, so models trained with Colab's newer
 TensorFlow load fine. On first start the app downloads the ImageNet MobileNetV2 weights (about 24 MB, cached by Keras).
 
-To deploy on Streamlit Community Cloud, commit the five files in `models/` and choose Python 3.12 in the advanced
-settings.
+**To retrain** (needs a GPU; Colab provides one for free), open `notebooks/train_on_colab.ipynb` in Colab, switch
+the runtime to a T4 GPU and run the cells (about 75 minutes; `--quick` halves it). Copy the five files from the
+downloaded `trained_models.zip` (`finetuned_weights.npz`, `frozen_head.npz`, `scratch_weights.npz`, `gallery.npz`,
+`results.json`) into `models/`. The app's charts and explanations update automatically.
+
+To deploy on Streamlit Community Cloud, choose Python 3.12 in the advanced settings.
 
 ## The method
 
@@ -84,6 +82,31 @@ The only change for this problem is a 10-class output (softmax cross-entropy on 
 Quick pipeline check without a GPU: `python train.py --fake-data --smoke --out /tmp/smoke` (a few minutes).
 Run the tests with `pip install -r requirements-dev.txt && python -m pytest -q`.
 
+## Results
+
+One training run on a Colab T4 GPU, tested on 5,400 held-out tiles (`models/results.json`):
+
+| Approach | Test accuracy | Trainable weights | Training time |
+|---|---|---|---|
+| Frozen ImageNet features + new head (stage 1) | 92.5% | 12,810 | 2.5 min |
+| **Fine-tuned from layer 120 (stage 2, the assignment's recipe)** | **95.5%** | 1,620,874 | 5.5 min |
+| Same MobileNetV2, trained from scratch | 90.4% | 2,236,682 | 23 min |
+
+- **ImageNet pre-training is worth it, even from orbit.** Fine-tuning beats training from scratch by 5 points with a
+  quarter of the training time. Without any fine-tuning, the frozen ImageNet features still beat the from-scratch
+  network while training 0.6% of the weights.
+- **It matters most when labels are scarce.** With 10 labelled tiles per class, frozen features reach 80% and
+  fine-tuning 82% (mean of 2 seeds), while training from scratch reaches 16%, barely above chance (10%). From scratch
+  still trails by about 30 points at 250 tiles per class. With 50 or 250 tiles per class, fine-tuning is no better
+  than frozen features (about 1.5 points lower). Its advantage appears only with the full training set.
+- **The assignment's unfreezing depth holds up.** Unfreezing 34 layers (`fine_tune_at = 120`) gave 95.5%. 54, 84 or
+  all 154 layers gave 95.0 to 95.2%, and validation accuracy, which picks the winner, slightly prefers 54. Unfreezing
+  only the top 14 layers (91.3%) did *worse* than keeping the base frozen for the same extra epochs (93.2%).
+- **Fine-tuning reorganises the feature space.** A 5-nearest-neighbour classifier on the pooled features goes from
+  83.4% (ImageNet features) to 94.2% (fine-tuned features).
+- **ImageNet has no idea what it is looking at.** Before training, the original classifier calls most tiles
+  "velvet" or "nematode". Industrial tiles get "muzzle", "cassette" and "space bar".
+
 ### Porting the assignment to Keras 3: two silent bugs
 
 The assignment was written for TensorFlow 2.3. Run unchanged under Keras 3, its fine-tuning step **made the model
@@ -100,8 +123,11 @@ worse than not fine-tuning at all**. On a first full training run, test accuracy
    already `True`, so later calls left everything frozen. The fix sets each layer's flag explicitly.
 
 A small check on CPU (150 training tiles per class, 1,000 test tiles, same stage-1 weights and budget): frozen
-87.7%; fine-tuned the old way 71.5%; fine-tuned with batch norm kept frozen 89.8%. Both bugs are covered by
-regression tests in `tests/test_project.py`.
+87.7%; fine-tuned the old way 71.5%; fine-tuned with batch norm kept frozen 89.8%. On the full training run, the
+fixes took fine-tuning from 80.0% to 95.5%. Both bugs are covered by regression tests in `tests/test_project.py`.
+
+A third, smaller one: `keras.backend.clear_session()` resets the global mixed-precision policy, so models built after
+it silently trained in float32. `train.py` restores the policy after every reset.
 
 ## Data
 

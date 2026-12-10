@@ -542,7 +542,7 @@ with tab_worth:
                     f"**{at_small.get('Fine-tuned', float('nan')):.0%}** and training from scratch "
                     f"**{at_small.get('From scratch', float('nan')):.0%}** (chance is 10%). The best pre-trained "
                     f"option leads by {100 * gap_small:.0f} points there and by {100 * gap_large:.0f} points with "
-                    f"{largest:,} tiles per class, {trend}.")
+                    f"the whole training set (at least {largest:,} tiles per class), {trend}.")
         st.caption("Shaded band: range over random seeds (different subsets and initialisations). The rightmost "
                    "points use the whole training set (one seed). Small training sets get more epochs, so every run "
                    f"takes at least {cfg.get('min_steps', 150)} optimisation steps per stage.")
