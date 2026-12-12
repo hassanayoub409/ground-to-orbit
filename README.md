@@ -189,3 +189,5 @@ tests/                          # pip install -r requirements-dev.txt && python 
 
 Code: MIT, see [LICENSE](LICENSE), except the parts adapted from the course assignment (marked in `src/model.py`),
 whose rights remain with DeepLearning.AI.
+
+**This project was vibe-coded with Claude. Any conceptual creativity remains that of author.**
